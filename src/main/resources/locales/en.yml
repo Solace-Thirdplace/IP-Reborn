@@ -12,6 +12,8 @@ main:
 play:
   name: "<white>Play"
 
+  action_bar: "<gray>Score <white>%score%  <dark_gray>|  <gray>Best <white>%high_score%  <dark_gray>|  <white>%time%"
+
   item:
     material: "sugar_cane"
     name: "<#60EB76><bold>Play"
@@ -168,6 +170,12 @@ settings:
           miss: "<gray>You missed your high score by %s points!"
           beat: "<gray>You beat your high score by %s points!"
           tied: "<gray>You tied your high score!"
+
+        # used when options.short-fall-message is enabled. The first %s is the score, the second the previous high score.
+        short:
+          miss: "<gray>You fell at <white>%s<gray>. Your best is <white>%s<gray>."
+          beat: "<#80C7FD>New best! <white>%s<gray>, up from <white>%s<gray>."
+          tied: "<gray>You fell at <white>%s<gray>, level with your best."
 
       particles:
         material: ""

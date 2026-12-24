@@ -65,6 +65,11 @@ public final class TimeTrialGenerator extends PlusGenerator {
     }
 
     @Override
+    protected void updateActionBar() {
+        // tick() draws the progress bar there
+    }
+
+    @Override
     protected void registerScore(String time, String difficulty, int score) {
         if (score < goal) {
             return;

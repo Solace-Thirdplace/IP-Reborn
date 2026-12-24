@@ -134,8 +134,10 @@ public final class IP extends ParkourPlugin {
         }
 
         try {
-            IEP.INSTANCE.enable(this);
-            elytraEnabled = true;
+            if (Config.CONFIG.getBoolean("elytra-parkour")) {
+                IEP.INSTANCE.enable(this);
+                elytraEnabled = true;
+            }
         } catch (Throwable t) {
             logging.stack("Failed to enable elytra parkour", t);
         }

@@ -1,5 +1,16 @@
 # Changelog
 
+## 6.0.2-tp.1
+
+Changes in the `tp/limbo` branch of this fork:
+
+- Build for Paper 1.21.10.
+- Parkour worlds no longer inherit `max-world-size` from server.properties. With a
+  low value, only the first session was inside the world border.
+- New `options.action-bar` setting: score, high score and time above the hotbar.
+- New `options.short-fall-message` setting: one line after a fall.
+- New `elytra-parkour` setting: turn the elytra parkour and its world off.
+
 ## 6.0.2
 
 Player data and inventories:

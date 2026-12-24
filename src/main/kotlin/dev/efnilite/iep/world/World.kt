@@ -2,6 +2,7 @@ package dev.efnilite.iep.world
 
 import dev.efnilite.iep.IEP
 import dev.efnilite.ip.foundation.util.VoidGenerator
+import dev.efnilite.ip.foundation.util.WorldLimits
 import org.bukkit.Bukkit
 import org.bukkit.Difficulty
 import org.bukkit.GameRule
@@ -80,6 +81,7 @@ object World {
         world.setGameRule(GameRule.ANNOUNCE_ADVANCEMENTS, false)
         world.setGameRule(GameRule.RANDOM_TICK_SPEED, 0)
 
+        WorldLimits.lift(world)
         world.worldBorder.setCenter(0.0, 0.0)
         world.worldBorder.size = 10_000_000.0
         world.difficulty = Difficulty.PEACEFUL

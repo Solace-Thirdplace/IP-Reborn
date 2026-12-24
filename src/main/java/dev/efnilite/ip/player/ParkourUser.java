@@ -23,6 +23,7 @@ import fr.mrmicky.fastboard.FastBoard;
 import dev.efnilite.ip.foundation.util.Strings;
 import me.clip.placeholderapi.PlaceholderAPI;
 import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.minimessage.MiniMessage;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.entity.Player;
@@ -306,6 +307,25 @@ public abstract class ParkourUser {
 
         board.updateTitle(replace(Locales.getString(locale, "scoreboard.title"), top, high, generator));
         board.updateLines(replace(Locales.getStringList(locale, "scoreboard.lines"), top, high, generator));
+    }
+
+    /**
+     * Shows the score, high score and time of the specified generator on the action bar.
+     *
+     * @param generator The generator.
+     */
+    public void updateActionBar(ParkourGenerator generator) {
+        Leaderboard leaderboard = generator.getMode().getLeaderboard();
+        int record = leaderboard == null ? 0 : leaderboard.get(getUUID()).score();
+
+        player.sendActionBar(MiniMessage.miniMessage().deserialize(
+                fillActionBar(Locales.getString(locale, "play.action_bar"), generator.score, record, generator.getFormattedTime())));
+    }
+
+    static String fillActionBar(String format, int score, int record, String time) {
+        return format.replace("%score%", Integer.toString(score))
+                .replace("%high_score%", Integer.toString(Math.max(score, record))) // a run that beats the record moves it along
+                .replace("%time%", time);
     }
 
     private List<String> replace(List<String> s, Score top, Score high, ParkourGenerator generator) {

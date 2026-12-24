@@ -59,6 +59,12 @@ public class ParkourGenerator {
     public static final int BLOCK_TRAIL = 2;
 
     /**
+     * The amount of ticks between action bar updates.
+     */
+    private static final int ACTION_BAR_INTERVAL = 5;
+    private int actionBarTicks;
+
+    /**
      * This generator's score
      */
     public int score = 0;
@@ -419,6 +425,7 @@ public class ParkourGenerator {
         });
 
         getSpectators().forEach(ParkourSpectator::update);
+        updateActionBar();
 
         if (player.getLocation().getWorld() != lastStandingPlayerLocation.getWorld()) {
             return;
@@ -505,6 +512,17 @@ public class ParkourGenerator {
         }
     }
 
+    /**
+     * Shows the score on the action bar. Modes with an action bar of their own override this.
+     */
+    protected void updateActionBar() {
+        if (actionBarTicks++ % ACTION_BAR_INTERVAL != 0 || !Config.CONFIG.getBoolean("options.action-bar")) {
+            return;
+        }
+
+        getPlayers().forEach(other -> other.updateActionBar(this));
+    }
+
     // updates the player time
     protected void updateVisualTime(ParkourPlayer player, int selectedTime) {
         int newTime = 18000 + selectedTime;
@@ -546,27 +564,7 @@ public class ParkourGenerator {
         int record = leaderboard != null ? leaderboard.get(player.getUUID()).score() : 0;
 
         if (profile.get("showFallMessage").asBoolean()) {
-            String message;
-            int number = 0;
-
-            if (score == record) {
-                message = "settings.parkour_settings.items.fall_message.formats.tied";
-            } else if (score > record) {
-                number = score - record;
-                message = "settings.parkour_settings.items.fall_message.formats.beat";
-            } else {
-                number = record - score;
-                message = "settings.parkour_settings.items.fall_message.formats.miss";
-            }
-
-            for (ParkourPlayer players : getPlayers()) {
-                players.sendTranslated("settings.parkour_settings.items.fall_message.divider");
-                players.sendTranslated("settings.parkour_settings.items.fall_message.score", Integer.toString(score));
-                players.sendTranslated("settings.parkour_settings.items.fall_message.time", getFormattedTime());
-                players.sendTranslated("settings.parkour_settings.items.fall_message.high_score", Integer.toString(record));
-                players.sendTranslated(message, Integer.toString(number));
-                players.sendTranslated("settings.parkour_settings.items.fall_message.divider");
-            }
+            sendFallMessage(record);
         }
 
         if (leaderboard != null && score > record) {
@@ -588,6 +586,53 @@ public class ParkourGenerator {
         if (getPlayers().isEmpty() && IP.getPlugin().isEnabled()) {
             getSpectators().forEach(spectator -> Modes.DEFAULT.create(spectator.player));
         }
+    }
+
+    private void sendFallMessage(int record) {
+        if (Config.CONFIG.getBoolean("options.short-fall-message")) {
+            String key = getShortFallMessage(score, record);
+            if (key != null) {
+                getPlayers().forEach(other -> other.sendTranslated(key, Integer.toString(score), Integer.toString(record)));
+            }
+            return;
+        }
+
+        String message;
+        int number = 0;
+
+        if (score == record) {
+            message = "settings.parkour_settings.items.fall_message.formats.tied";
+        } else if (score > record) {
+            number = score - record;
+            message = "settings.parkour_settings.items.fall_message.formats.beat";
+        } else {
+            number = record - score;
+            message = "settings.parkour_settings.items.fall_message.formats.miss";
+        }
+
+        for (ParkourPlayer players : getPlayers()) {
+            players.sendTranslated("settings.parkour_settings.items.fall_message.divider");
+            players.sendTranslated("settings.parkour_settings.items.fall_message.score", Integer.toString(score));
+            players.sendTranslated("settings.parkour_settings.items.fall_message.time", getFormattedTime());
+            players.sendTranslated("settings.parkour_settings.items.fall_message.high_score", Integer.toString(record));
+            players.sendTranslated(message, Integer.toString(number));
+            players.sendTranslated("settings.parkour_settings.items.fall_message.divider");
+        }
+    }
+
+    /**
+     * @param score  The score of the run that ended.
+     * @param record The high score before this run.
+     * @return The locale path of the one-line fall message, or null when no point was scored.
+     */
+    @Nullable
+    static String getShortFallMessage(int score, int record) {
+        if (score == 0) {
+            return null;
+        }
+
+        String format = score > record ? "beat" : score == record ? "tied" : "miss";
+        return "settings.parkour_settings.items.fall_message.short." + format;
     }
 
     protected void registerScore(String time, String difficulty, int score) {

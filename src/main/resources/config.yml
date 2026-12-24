@@ -32,6 +32,11 @@ update-checker: true
 # true = players can join, false = players can't join.
 joining: true
 
+# -= Enable elytra parkour =-
+# Whether the elytra parkour is loaded. When disabled its world isn't created and its button is hidden.
+# (requires a restart)
+elytra-parkour: true
+
 # -= Proxy options =-
 # Change the proxy settings. Applies to Velocity as well.
 # This also applies to servers who only want to run this plugin.
@@ -166,6 +171,17 @@ options:
   # -= Disables inventory blocks =-
   # Disables the ability for a player to open blocks with an inventory.
   disable-inventory-blocks: false
+
+  # -= Action bar =-
+  # Shows the score, high score and time above the hotbar during a run.
+  # Time Trial and Wave Trial keep their own action bar.
+  # The text is play.action_bar in the locale files.
+  action-bar: false
+
+  # -= Short fall message =-
+  # True = one line after a fall, and none after a fall without any points.
+  # False = the full message with the score, time and high score.
+  short-fall-message: false
 
 # -= Permissions options =-
 # These permissions are used to determine which things the player can change.

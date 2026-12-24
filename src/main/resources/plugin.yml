@@ -3,7 +3,7 @@ description: Unified block and elytra infinite parkour
 author: Creeper_可能c (aka. Maybe__c)
 contributors: [Efnilite]
 version: '${project.version}'
-api-version: '1.21.11'
+api-version: '1.21.10'
 main: dev.efnilite.ip.IP
 softdepend: [floodgate, Vault, PlaceholderAPI, Multiverse-Core, HolographicDisplays, Chunky]
 commands:

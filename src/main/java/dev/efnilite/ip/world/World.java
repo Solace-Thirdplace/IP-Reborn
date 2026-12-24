@@ -3,6 +3,7 @@ package dev.efnilite.ip.world;
 import dev.efnilite.ip.IP;
 import dev.efnilite.ip.config.Config;
 import dev.efnilite.ip.foundation.util.VoidGenerator;
+import dev.efnilite.ip.foundation.util.WorldLimits;
 import net.kyori.adventure.text.Component;
 import org.bukkit.*;
 
@@ -108,6 +109,7 @@ public class World {
         world.setGameRule(GameRule.KEEP_INVENTORY, true);
         world.setGameRule(GameRule.ANNOUNCE_ADVANCEMENTS, false);
 
+        WorldLimits.lift(world);
         world.getWorldBorder().setCenter(0, 0);
         world.getWorldBorder().setSize(10_000_000);
         world.setDifficulty(Difficulty.PEACEFUL);
