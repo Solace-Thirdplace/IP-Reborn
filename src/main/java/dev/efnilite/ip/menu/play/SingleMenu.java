@@ -7,7 +7,9 @@ import dev.efnilite.ip.config.Option;
 import dev.efnilite.ip.menu.Menus;
 import dev.efnilite.ip.menu.ParkourOption;
 import dev.efnilite.ip.mode.Mode;
+import dev.efnilite.ip.mode.Modes;
 import dev.efnilite.ip.mode.MultiMode;
+import dev.efnilite.ip.shared.SharedMode;
 import dev.efnilite.ip.player.ParkourUser;
 import dev.efnilite.ip.foundation.inventory.PagedMenu;
 import dev.efnilite.ip.foundation.inventory.item.Item;
@@ -49,6 +51,11 @@ public class SingleMenu {
                     mode.create(player);
                 }
             }));
+        }
+
+        if (SharedMode.isOn()) {
+            Modes.DEFAULT.create(player);
+            return;
         }
 
         if (modeSet.size() == 1) {

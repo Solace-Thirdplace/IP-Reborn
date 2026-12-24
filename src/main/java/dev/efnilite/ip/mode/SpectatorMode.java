@@ -6,6 +6,7 @@ import dev.efnilite.ip.config.Locales;
 import dev.efnilite.ip.leaderboard.Leaderboard;
 import dev.efnilite.ip.menu.Menus;
 import dev.efnilite.ip.menu.ParkourOption;
+import dev.efnilite.ip.player.ParkourPlayer;
 import dev.efnilite.ip.player.ParkourSpectator;
 import dev.efnilite.ip.player.ParkourUser;
 import dev.efnilite.ip.session.Session;
@@ -40,6 +41,13 @@ public class SpectatorMode implements Mode {
     }
 
     public void create(Player player, Session session) {
+        create(player, session, null);
+    }
+
+    /**
+     * @param target who to follow, null for whoever is nearest
+     */
+    public void create(Player player, Session session, @Nullable ParkourPlayer target) {
         if (!IP.getPlugin().isEnabled()) {
             return;
         }
@@ -75,9 +83,9 @@ public class SpectatorMode implements Mode {
 
         if (user != null) {
             ParkourUser.unregister(user, false, false, false);
-            spectator = new ParkourSpectator(player, session, user.previousData);
+            spectator = new ParkourSpectator(player, session, user.previousData, target);
         } else {
-            spectator = new ParkourSpectator(player, session, null);
+            spectator = new ParkourSpectator(player, session, null, target);
         }
 
         session.addSpectators(spectator);

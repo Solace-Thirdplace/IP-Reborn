@@ -15,6 +15,7 @@ import dev.efnilite.ip.mode.Mode;
 import dev.efnilite.ip.mode.Modes;
 import dev.efnilite.ip.player.ParkourPlayer;
 import dev.efnilite.ip.player.ParkourSpectator;
+import dev.efnilite.ip.player.ParkourUser;
 import dev.efnilite.ip.reward.Reward;
 import dev.efnilite.ip.reward.Rewards;
 import dev.efnilite.ip.session.Session;
@@ -355,11 +356,11 @@ public class ParkourGenerator {
         score++;
         totalScore++;
 
-        checkRewards();
+        checkRewards(player, score, totalScore);
         new ParkourScoreEvent(player).call();
     }
 
-    private void checkRewards() {
+    protected void checkRewards(ParkourPlayer player, int score, int totalScore) {
         if (!Rewards.REWARDS_ENABLED || score == 0) {
             return;
         }
@@ -564,7 +565,7 @@ public class ParkourGenerator {
         int record = leaderboard != null ? leaderboard.get(player.getUUID()).score() : 0;
 
         if (profile.get("showFallMessage").asBoolean()) {
-            sendFallMessage(record);
+            getPlayers().forEach(other -> sendFallMessage(other, score, record, getFormattedTime()));
         }
 
         if (leaderboard != null && score > record) {
@@ -588,11 +589,11 @@ public class ParkourGenerator {
         }
     }
 
-    private void sendFallMessage(int record) {
+    protected void sendFallMessage(ParkourPlayer to, int score, int record, String time) {
         if (Config.CONFIG.getBoolean("options.short-fall-message")) {
             String key = getShortFallMessage(score, record);
             if (key != null) {
-                getPlayers().forEach(other -> other.sendTranslated(key, Integer.toString(score), Integer.toString(record)));
+                to.sendTranslated(key, Integer.toString(score), Integer.toString(record));
             }
             return;
         }
@@ -610,14 +611,12 @@ public class ParkourGenerator {
             message = "settings.parkour_settings.items.fall_message.formats.miss";
         }
 
-        for (ParkourPlayer players : getPlayers()) {
-            players.sendTranslated("settings.parkour_settings.items.fall_message.divider");
-            players.sendTranslated("settings.parkour_settings.items.fall_message.score", Integer.toString(score));
-            players.sendTranslated("settings.parkour_settings.items.fall_message.time", getFormattedTime());
-            players.sendTranslated("settings.parkour_settings.items.fall_message.high_score", Integer.toString(record));
-            players.sendTranslated(message, Integer.toString(number));
-            players.sendTranslated("settings.parkour_settings.items.fall_message.divider");
-        }
+        to.sendTranslated("settings.parkour_settings.items.fall_message.divider");
+        to.sendTranslated("settings.parkour_settings.items.fall_message.score", Integer.toString(score));
+        to.sendTranslated("settings.parkour_settings.items.fall_message.time", time);
+        to.sendTranslated("settings.parkour_settings.items.fall_message.high_score", Integer.toString(record));
+        to.sendTranslated(message, Integer.toString(number));
+        to.sendTranslated("settings.parkour_settings.items.fall_message.divider");
     }
 
     /**
@@ -881,18 +880,54 @@ public class ParkourGenerator {
      * @return The time in custom format.
      */
     public String getFormattedTime() {
-        return getTime(Config.CONFIG.getString("options.time.score-format"));
+        return formatTime(start);
+    }
+
+    /**
+     * @param user A player or spectator of this session.
+     * @return The score to show them. Everyone in a session has the same one, unless the mode keeps a score per player.
+     */
+    public int scoreOf(ParkourUser user) {
+        return score;
+    }
+
+    /**
+     * @param user A player or spectator of this session.
+     * @return The total score to show them.
+     */
+    public int totalScoreOf(ParkourUser user) {
+        return totalScore;
+    }
+
+    /**
+     * @param user A player or spectator of this session.
+     * @return The time to show them.
+     */
+    public String formattedTimeOf(ParkourUser user) {
+        return getFormattedTime();
+    }
+
+    /**
+     * @return True while blocks are still being removed after the last player left. The session keeps its area until then.
+     */
+    public boolean isClearing() {
+        return false;
     }
 
     /**
      * @return The current detailed duration of the run.
      */
     public String getDetailedTime() {
+        return detailedTime(start);
+    }
+
+    protected static String detailedTime(@Nullable Instant start) {
         // not formatted with a DateTimeFormatter, since minutes would wrap around after an hour
         return Score.formatTime(start == null ? 0 : Instant.now().toEpochMilli() - start.toEpochMilli());
     }
 
-    private String getTime(String format) {
+    protected static String formatTime(@Nullable Instant start) {
+        String format = Config.CONFIG.getString("options.time.score-format");
         var timeMs = Instant.now().minusMillis(start != null ? start.toEpochMilli() : Instant.now().toEpochMilli());
 
         try {
@@ -900,7 +935,7 @@ public class ParkourGenerator {
                     .withZone(ZoneOffset.UTC)
                     .format(timeMs);
         } catch (IllegalArgumentException ex) {
-            IP.logging().stack("Invalid score time format %s".formatted(Config.CONFIG.getString("options.time.score-format")), ex);
+            IP.logging().stack("Invalid score time format %s".formatted(format), ex);
             return "";
         }
     }

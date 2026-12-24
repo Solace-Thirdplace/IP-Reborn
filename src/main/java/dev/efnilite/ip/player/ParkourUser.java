@@ -319,7 +319,7 @@ public abstract class ParkourUser {
         int record = leaderboard == null ? 0 : leaderboard.get(getUUID()).score();
 
         player.sendActionBar(MiniMessage.miniMessage().deserialize(
-                fillActionBar(Locales.getString(locale, "play.action_bar"), generator.score, record, generator.getFormattedTime())));
+                fillActionBar(Locales.getString(locale, "play.action_bar"), generator.scoreOf(this), record, generator.formattedTimeOf(this))));
     }
 
     static String fillActionBar(String format, int score, int record, String time) {
@@ -334,8 +334,8 @@ public abstract class ParkourUser {
 
     private String replace(String s, Score top, Score high, ParkourGenerator generator) {
         return Strings.colour(translate(player, s)
-                .replace("%score%", Integer.toString(generator.score))
-                .replace("%time%", generator.getFormattedTime())
+                .replace("%score%", Integer.toString(generator.scoreOf(this)))
+                .replace("%time%", generator.formattedTimeOf(this))
                 .replace("%difficulty%", Double.toString(generator.getDifficultyScore()))
 
                 .replace("%top_score%", Integer.toString(top.score()))

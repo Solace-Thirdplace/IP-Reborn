@@ -5,6 +5,7 @@ import dev.efnilite.ip.api.event.ParkourSpectateEvent;
 import dev.efnilite.ip.config.Locales;
 import dev.efnilite.ip.player.data.PreviousData;
 import dev.efnilite.ip.session.Session;
+import dev.efnilite.ip.shared.SharedMode;
 import dev.efnilite.ip.foundation.util.Task;
 import net.kyori.adventure.text.minimessage.MiniMessage;
 import org.bukkit.GameMode;
@@ -30,10 +31,21 @@ public class ParkourSpectator extends ParkourUser {
     @NotNull
     public ParkourPlayer closest;
 
+    /**
+     * The player they chose to follow, null to follow whoever is nearest.
+     */
+    @Nullable
+    private final ParkourPlayer target;
+
     public ParkourSpectator(@NotNull Player player, @NotNull Session session, @Nullable PreviousData previousData) {
+        this(player, session, previousData, null);
+    }
+
+    public ParkourSpectator(@NotNull Player player, @NotNull Session session, @Nullable PreviousData previousData, @Nullable ParkourPlayer target) {
         super(player, session, previousData);
 
-        this.closest = session.getPlayers().get(0);
+        this.target = target;
+        this.closest = isTargetPlaying() ? target : session.getPlayers().get(0);
 
         new ParkourSpectateEvent(this).call();
 
@@ -47,7 +59,7 @@ public class ParkourSpectator extends ParkourUser {
 
                 teleport(closest.getLocation());
 
-                sendTranslated("play.spectator.join");
+                sendTranslated(SharedMode.isOn() ? "shared.watch_start" : "play.spectator.join");
 
                 player.setGameMode(GameMode.SPECTATOR);
                 player.setAllowFlight(true);
@@ -72,11 +84,20 @@ public class ParkourSpectator extends ParkourUser {
                     return;
                 }
 
+                if (isTargetPlaying()) {
+                    closest = target;
+                    return;
+                }
+
                 closest = session.getPlayers().stream()
                         .min(Comparator.comparing(other -> other.getLocation().distanceSquared(player.getLocation()))) // x or x^2 doesn't matter in getting smallest
                         .orElse(closest);
             })
             .run();
+    }
+
+    private boolean isTargetPlaying() {
+        return target != null && session.getPlayers().contains(target);
     }
 
     /**
@@ -87,7 +108,7 @@ public class ParkourSpectator extends ParkourUser {
         // locale string straight through MiniMessage so we keep MiniMessage tag support.
         // (Legacy "&"-color strings still survive via Strings.colour → legacy serializer pipeline,
         // but the action bar path doesn't need that compatibility layer.)
-        player.sendActionBar(MiniMessage.miniMessage().deserialize(Locales.getString(player, "play.spectator.action_bar")));
+        player.sendActionBar(MiniMessage.miniMessage().deserialize(actionBar()));
         player.setGameMode(GameMode.SPECTATOR);
         updateScoreboard(session.generator);
 
@@ -108,6 +129,14 @@ public class ParkourSpectator extends ParkourUser {
         // if player is a spectator
         player.setSpectatorTarget(null);
         player.setSpectatorTarget(player.getSpectatorTarget());
+    }
+
+    private String actionBar() {
+        if (!SharedMode.isOn()) {
+            return Locales.getString(player, "play.spectator.action_bar");
+        }
+        return Locales.getString(player, "shared.watching")
+                .formatted(closest.getName(), Integer.toString(session.generator.scoreOf(closest)));
     }
 
     /**

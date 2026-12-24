@@ -97,8 +97,16 @@ public class SchematicPaster {
         return Math.abs(Math.sin(rotation)) > Math.abs(Math.cos(rotation));
     }
 
+    /**
+     * @param rotation The rotation in rad, as in {@link #paste(Location, double, Map)}.
+     * @return A rotated copy.
+     */
+    public static BlockData rotate(BlockData data, double rotation) {
+        return rotateData(data, rotation);
+    }
+
     // returns a rotated copy of data. the provided (cached) data is never modified.
-    private BlockData rotateData(BlockData original, double rotation) {
+    private static BlockData rotateData(BlockData original, double rotation) {
         if (original == null) {
             return null;
         }

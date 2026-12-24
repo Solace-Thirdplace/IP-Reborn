@@ -2,6 +2,7 @@ package dev.efnilite.ip.menu;
 
 import dev.efnilite.ip.config.Config;
 import dev.efnilite.ip.config.Option;
+import dev.efnilite.ip.shared.SharedMode;
 import org.bukkit.permissions.Permissible;
 
 /**
@@ -68,7 +69,7 @@ public enum ParkourOption {
      * @return True if the player is allowed to view/perform this option, false if not.
      */
     public boolean mayPerform(Permissible permissible) {
-        boolean value = Option.OPTIONS_ENABLED.getOrDefault(this, true);
+        boolean value = Option.OPTIONS_ENABLED.getOrDefault(this, true) && SharedMode.allows(this);
 
         if (value) {
             if (Config.CONFIG.getBoolean("permissions.enabled")) {

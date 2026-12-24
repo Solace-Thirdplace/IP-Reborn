@@ -12,6 +12,9 @@ import dev.efnilite.ip.mode.Modes;
 import dev.efnilite.ip.mode.SpectatorMode;
 import dev.efnilite.ip.migration.LegacyDataMigrator;
 import dev.efnilite.ip.player.ParkourUser;
+import dev.efnilite.ip.session.Session;
+import dev.efnilite.ip.shared.SharedGenerator;
+import dev.efnilite.ip.shared.SharedMode;
 import dev.efnilite.ip.storage.Storage;
 import dev.efnilite.ip.world.Divider;
 import dev.efnilite.ip.world.World;
@@ -92,7 +95,7 @@ public final class IP extends ParkourPlugin {
 
         // ----- Registry -----
 
-        Registry.register(new DefaultMode());
+        Registry.register(Config.CONFIG.getBoolean("shared-course.enabled") ? new SharedMode() : new DefaultMode());
         Registry.register(new SpectatorMode());
 
         Modes.init();
@@ -127,8 +130,10 @@ public final class IP extends ParkourPlugin {
         registerCommand("ip", new Command());
 
         try {
-            IPP.enable(this);
-            plusEnabled = true;
+            if (!SharedMode.isOn()) { // these modes give players a course of their own
+                IPP.enable(this);
+                plusEnabled = true;
+            }
         } catch (Throwable t) {
             logging.stack("Failed to enable the former IPPlus modes", t);
         }
@@ -255,6 +260,12 @@ public final class IP extends ParkourPlugin {
             Storage.close();
         } catch (Throwable t) {
             logging.stack("Error while closing storage", t);
+        }
+
+        for (Session session : Divider.sections.keySet()) {
+            if (session.generator instanceof SharedGenerator shared) {
+                shared.finishClearing();
+            }
         }
 
         try {

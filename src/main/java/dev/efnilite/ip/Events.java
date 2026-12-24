@@ -9,6 +9,7 @@ import dev.efnilite.ip.mode.Modes;
 import dev.efnilite.ip.player.ParkourPlayer;
 import dev.efnilite.ip.player.ParkourUser;
 import dev.efnilite.ip.session.Session;
+import dev.efnilite.ip.shared.SharedGenerator;
 import dev.efnilite.ip.world.World;
 import dev.efnilite.ip.foundation.event.EventWatcher;
 import dev.efnilite.ip.foundation.particle.ParticleData;
@@ -249,7 +250,9 @@ public class Events implements EventWatcher {
 
         event.setCancelled(true);
 
-        if (held == play) {
+        if (pp.session.generator instanceof SharedGenerator shared && held == Locales.getItem(player, "shared.vote").getMaterial()) {
+            shared.vote(pp);
+        } else if (held == play) {
             Menus.PLAY.open(player);
         } else if (held == community) {
             Menus.COMMUNITY.open(player);
@@ -260,7 +263,8 @@ public class Events implements EventWatcher {
         } else if (held == quit) {
             ParkourUser.leave(player);
         } else {
-            if (!Config.CONFIG.getBoolean("options.disable-inventory-blocks")) {
+            // on a shared course, opening a trapdoor or door would change it for everyone
+            if (!Config.CONFIG.getBoolean("options.disable-inventory-blocks") && !(pp.session.generator instanceof SharedGenerator)) {
                 event.setCancelled(false);
             }
         }

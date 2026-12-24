@@ -37,6 +37,95 @@ joining: true
 # (requires a restart)
 elytra-parkour: true
 
+# -= Shared course =-
+# Everyone runs the same course at the same time, instead of each player having their own.
+shared-course:
+
+  # -= Enabled =-
+  # True = the normal mode is the shared course, and the other modes are off.
+  # (requires a restart)
+  enabled: false
+
+  # -= Jumps ahead =-
+  # How many jumps are ready in front of the player who is furthest.
+  jumps-ahead: 12
+
+  # -= Vote =-
+  # Players can vote for a new course. It passes when more than half of the active players agree.
+  vote:
+    # How many seconds a vote stays open.
+    seconds: 30
+    # Seconds until the next vote after one failed.
+    cooldown: 120
+    # Seconds between a passed vote and the new course.
+    warning: 5
+    # Players who haven't moved for this many seconds don't count.
+    idle: 60
+
+  # -= Levels =-
+  # The course gets harder at 25, 75 and 150 jumps. Every level has its own blocks to land on and for obstacles.
+  level-1:
+    block: lime_concrete
+    wall: green_concrete
+  level-2:
+    block: yellow_concrete
+    wall: yellow_terracotta
+  level-3:
+    block: orange_concrete
+    wall: orange_terracotta
+  level-4:
+    block: red_concrete
+    wall: red_terracotta
+
+  # -= Jumps =-
+  # False = this kind of jump doesn't come up.
+  jumps:
+    # From level 1
+    gap: true
+    diagonal: true
+    platform: true
+    slabs: true
+    stairs: true
+    trapdoor: true
+    # From level 2
+    ladder: true
+    slime: true
+    ice: true
+    fence: true
+    pane: true
+    low-ceiling: true
+    corner: true
+    # From level 3
+    long: true
+    neo: true
+    ladder-to-ladder: true
+    honey: true
+    ice-ceiling: true
+    # From level 4
+    fences-far: true
+    panes-far: true
+    double-long: true
+    double-neo: true
+    ladder-far: true
+    # The files in the schematics folder that start with parkour-, at the level of their difficulty in schematics.yml.
+    sections: true
+
+  # -= Skipped sections =-
+  # Sections that don't come up in a shared course. The test that runs every jump couldn't finish these ones,
+  # or not every time. Take one off the list to use it anyway.
+  skip-sections:
+    - 4941bec6
+    - 7ba9f27e
+    - 4a67b679
+    - 7006faf0
+    - a05f3bc0
+    - 194fdb81
+    - fce2a825
+    - c086c587
+    - c27bbddb
+    - d7bc4762
+    - dee7511a
+
 # -= Proxy options =-
 # Change the proxy settings. Applies to Velocity as well.
 # This also applies to servers who only want to run this plugin.

@@ -11,6 +11,7 @@ import dev.efnilite.ip.menu.ParkourOption;
 import dev.efnilite.ip.mode.MultiMode;
 import dev.efnilite.ip.player.data.PreviousData;
 import dev.efnilite.ip.session.Session;
+import dev.efnilite.ip.shared.SharedMode;
 import dev.efnilite.ip.storage.Storage;
 import dev.efnilite.ip.world.Divider;
 import dev.efnilite.ip.foundation.inventory.Menu;
@@ -225,7 +226,8 @@ public class ParkourPlayer extends ParkourUser {
 
                 List<Item> items = new ArrayList<>();
 
-                if (ParkourOption.PLAY.mayPerform(player)) items.add(Locales.getItem(locale, "play.item"));
+                if (SharedMode.isOn()) items.add(Locales.getItem(locale, "shared.vote"));
+                else if (ParkourOption.PLAY.mayPerform(player)) items.add(Locales.getItem(locale, "play.item"));
                 if (ParkourOption.COMMUNITY.mayPerform(player)) items.add(Locales.getItem(locale, "community.item"));
                 if (ParkourOption.SETTINGS.mayPerform(player)) items.add(Locales.getItem(locale, "settings.item"));
                 if (ParkourOption.LOBBY.mayPerform(player)) items.add(Locales.getItem(locale, "lobby.item"));

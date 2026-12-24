@@ -246,6 +246,35 @@ scoreboard:
     - "<red>"
     - "<#FF6464><bold>server.ip"
 
+# used when shared-course is enabled in config.yml
+shared:
+
+  other_join: "<dark_green><bold>+ <reset><gray>%s joined the course"
+  other_leave: "<red><bold>- <reset><gray>%s left the course"
+
+  vote:
+    material: "paper"
+    name: "<#6693E7><bold>Vote for a new course"
+    lore: "<gray>More than half of the players have to agree."
+
+  # %s: name, votes, votes needed, seconds
+  vote_started: "<#6693E7>%s <gray>wants a new course (<white>%s<gray>/<white>%s<gray>). <click:run_command:'/parkour vote'><green>[Vote]</green></click> <gray>Ends in %s seconds."
+  # %s: name, votes, votes needed
+  vote_counted: "<#6693E7>%s <gray>voted for a new course (<white>%s<gray>/<white>%s<gray>). <click:run_command:'/parkour vote'><green>[Vote]</green></click>"
+  # %s: votes, votes needed
+  vote_already: "<gray>You already voted (<white>%s<gray>/<white>%s<gray>)."
+  vote_wait: "<gray>You can vote again in <white>%s <gray>seconds."
+  vote_failed: "<gray>Not enough votes, so this course stays."
+  vote_passed: "<#6693E7>New course in <white>%s <#6693E7>seconds. <gray>Your score is saved."
+  new_course: "<#6693E7>New course! <gray>Good luck."
+
+  watch_start: "<gray>You are watching. <white>/parkour join <gray>to play, <white>/parkour leave <gray>to stop."
+  # %s: name, score
+  watching: "<gray>Watching <white>%s  <dark_gray>|  <gray>Score <white>%s"
+  watch_ended: "<gray>Everyone left the course, so you are back where you were."
+  watch_nobody: "<gray>Nobody is playing right now."
+  watch_playing: "<gray>Leave your own run first."
+
 other:
 
   no_do: "<gray>You can't do this right now."

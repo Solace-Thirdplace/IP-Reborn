@@ -1,5 +1,19 @@
 # Changelog
 
+## 6.0.2-tp.2
+
+Changes in the `tp/limbo` branch of this fork:
+
+- New `shared-course` setting, off by default. Everyone who joins runs the same course at the
+  same time, always from the beginning. A fall only affects the player who fell, and every
+  player has a score of their own. The course is cleared once everyone has left.
+- Shared courses are made of techniques (neos, ladders, slime, ice, honey, low ceilings and
+  more) in four levels, plus the existing sections. Tests run a copy of the game's movement
+  against every jump.
+- Players vote for a new course with an item or `/parkour vote`.
+- `/parkour watch [player]` follows someone on the shared course.
+- Other plugins can use `dev.efnilite.ip.api.SharedCourse`.
+
 ## 6.0.2-tp.1
 
 Changes in the `tp/limbo` branch of this fork:

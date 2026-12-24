@@ -6,6 +6,7 @@ import dev.efnilite.ip.generator.ParkourGenerator;
 import dev.efnilite.ip.player.ParkourPlayer;
 import dev.efnilite.ip.player.ParkourSpectator;
 import dev.efnilite.ip.player.ParkourUser;
+import dev.efnilite.ip.shared.SharedMode;
 import dev.efnilite.ip.world.Divider;
 import org.bukkit.Location;
 import org.bukkit.entity.Player;
@@ -132,7 +133,7 @@ public class Session {
             IP.log("Adding player %s to session".formatted(player.getName()));
 
             for (ParkourPlayer to : getPlayers()) {
-                to.send(Locales.getString(player.locale, "lobby.other_join").formatted(player.getName()));
+                to.send(Locales.getString(player.locale, SharedMode.isOn() ? "shared.other_join" : "lobby.other_join").formatted(player.getName()));
             }
 
             users.put(player.getUUID(), player);
@@ -154,13 +155,15 @@ public class Session {
         List<ParkourPlayer> players = getPlayers();
         for (ParkourPlayer player : toRemove) {
             for (ParkourPlayer to : players) {
-                to.send(Locales.getString(player.locale, "lobby.other_leave").formatted(player.getName()));
+                to.send(Locales.getString(player.locale, SharedMode.isOn() ? "shared.other_leave" : "lobby.other_leave").formatted(player.getName()));
             }
         }
 
         if (toRemove.length > 0 && players.isEmpty()) {
             generator.reset(false);
-            Divider.remove(this);
+            if (!generator.isClearing()) {
+                Divider.remove(this);
+            }
         }
     }
 

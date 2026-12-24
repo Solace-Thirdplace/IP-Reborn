@@ -1,6 +1,7 @@
 package dev.efnilite.ip;
 
 import dev.efnilite.ip.api.Registry;
+import dev.efnilite.ip.api.SharedCourse;
 import dev.efnilite.ip.config.Config;
 import dev.efnilite.ip.config.Locales;
 import dev.efnilite.ip.leaderboard.Leaderboard;
@@ -14,6 +15,8 @@ import dev.efnilite.ip.player.ParkourSpectator;
 import dev.efnilite.ip.player.ParkourUser;
 import dev.efnilite.ip.player.data.InventoryData;
 import dev.efnilite.ip.session.Session;
+import dev.efnilite.ip.shared.SharedGenerator;
+import dev.efnilite.ip.shared.SharedMode;
 import dev.efnilite.ip.foundation.command.ViCommand;
 import dev.efnilite.ip.foundation.inventory.item.Item;
 import dev.efnilite.ip.foundation.particle.ParticleData;
@@ -71,6 +74,10 @@ public class Command extends ViCommand {
                     completions.add("join");
                     completions.add("leave");
                 }
+                if (SharedMode.isOn()) {
+                    completions.add("vote");
+                    completions.add("watch");
+                }
                 if (ParkourOption.MAIN.mayPerform(sender)) {
                     completions.add("menu");
                 }
@@ -96,7 +103,8 @@ public class Command extends ViCommand {
                     for (ParkourPlayer pp : ParkourPlayer.getPlayers()) {
                         completions.add(pp.getName());
                     }
-                } else if (args[0].equalsIgnoreCase("join") && sender.hasPermission(ParkourOption.JOIN.permission)) {
+                } else if (args[0].equalsIgnoreCase("join") && sender.hasPermission(ParkourOption.JOIN.permission)
+                        || args[0].equalsIgnoreCase("watch") && SharedMode.isOn()) {
                     for (ParkourPlayer pp : ParkourPlayer.getPlayers()) {
                         completions.add(pp.getName());
                     }
@@ -199,12 +207,20 @@ public class Command extends ViCommand {
                 }
 
                 ParkourUser user = ParkourUser.getUser(player);
-                if (user != null) {
+                if (user != null && !(SharedMode.isOn() && user instanceof ParkourSpectator)) { // watchers can join in
                     return;
                 }
 
                 Modes.DEFAULT.create(player);
             }
+            case "vote" -> {
+                ParkourPlayer pp = ParkourPlayer.getPlayer(player);
+
+                if (pp != null && pp.session.generator instanceof SharedGenerator shared) {
+                    shared.vote(pp);
+                }
+            }
+            case "watch" -> watch(player, null);
             case "play" -> {
                 if (ParkourOption.PLAY.mayPerform(player)) {
                     Menus.PLAY.open(player);
@@ -237,6 +253,12 @@ public class Command extends ViCommand {
                 send(player, "");
                 send(player, "<dark_gray><underlined>Have any questions or need help? Join the Discord.");
             }
+        }
+    }
+
+    private void watch(@NotNull Player player, @Nullable Player target) {
+        if (SharedMode.isOn() && cooldown(player, "watch", 1000) && !SharedCourse.watch(player, target)) {
+            send(player, Locales.getString(player, ParkourPlayer.isPlayer(player) ? "shared.watch_playing" : "shared.watch_nobody"));
         }
     }
 
@@ -415,6 +437,7 @@ public class Command extends ViCommand {
         }
 
         switch (arg1) {
+            case "watch" -> watch(player, Bukkit.getPlayer(arg2));
             case "join" -> {
                 if (!cooldown(sender, "join", 2500) || !ParkourOption.JOIN.mayPerform(player)) {
                     return;
