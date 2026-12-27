@@ -252,6 +252,12 @@ shared:
   other_join: "<dark_green><bold>+ <reset><gray>%s joined the course"
   other_leave: "<red><bold>- <reset><gray>%s left the course"
 
+  # Takes the place of the single-player button in the play menu
+  play:
+    material: "feather"
+    name: "<#6E92B1><bold>Parkour"
+    lore: "<gray>Everyone runs the same course."
+
   vote:
     material: "paper"
     name: "<#6693E7><bold>Vote for a new course"

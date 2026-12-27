@@ -6,6 +6,7 @@ import dev.efnilite.ip.menu.DynamicMenu;
 import dev.efnilite.ip.menu.Menus;
 import dev.efnilite.ip.menu.ParkourOption;
 import dev.efnilite.ip.foundation.inventory.Menu;
+import dev.efnilite.ip.shared.SharedMode;
 import org.bukkit.entity.Player;
 
 /**
@@ -14,7 +15,7 @@ import org.bukkit.entity.Player;
 public class PlayMenu extends DynamicMenu {
 
     public PlayMenu() {
-        registerMainItem(1, 0, (player, user) -> Locales.getItem(player, "play.single.item")
+        registerMainItem(1, 0, (player, user) -> Locales.getItem(player, SharedMode.isOn() ? "shared.play" : "play.single.item")
                         .click(event -> Menus.SINGLE.open(event.getPlayer())),
                 ParkourOption.SINGLE::mayPerform);
 
