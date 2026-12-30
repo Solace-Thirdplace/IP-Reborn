@@ -23,6 +23,15 @@ public final class Techniques {
             piece("gap", b -> b.land(3, 0, 1)), piece("gap", b -> b.land(2, 0, 1)),
             piece("gap", b -> b.land(3, 0, -1)), piece("gap", b -> b.land(4, 0, -2)), piece("gap", b -> b.land(2, 0, -3)));
 
+    /** A flat platform to land on safely, with room for a few players. */
+    static final Piece CHECKPOINT = piece("checkpoint", b -> {
+        for (int f = 3; f <= 5; f++) {
+            for (int s = -1; s <= 1; s++) {
+                b.put(f, s, 0, Kind.CHECKPOINT, FORWARD, 1);
+            }
+        }
+    });
+
     private Techniques() {
     }
 

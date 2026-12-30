@@ -14,6 +14,7 @@ class JumpsArePossibleTest {
     void everyTechniqueCanBeDoneInEveryDirection() {
         List<Technique> all = new ArrayList<>(Techniques.all());
         all.add(new Technique("way out", 1, Techniques.WAYS_OUT));
+        all.add(new Technique("checkpoint", 1, List.of(Techniques.CHECKPOINT)));
         List<String> failed = all.stream()
                 .flatMap(technique -> technique.variants().stream()).toList().parallelStream()
                 .flatMap(piece -> java.util.Arrays.stream(Heading.values())

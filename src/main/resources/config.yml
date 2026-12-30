@@ -63,7 +63,8 @@ shared-course:
     idle: 60
 
   # -= Levels =-
-  # The course gets harder at 25, 75 and 150 jumps. Every level has its own blocks to land on and for obstacles.
+  # The course gets harder at 25, 75 and 150 jumps, and there is a checkpoint platform at each of those.
+  # Players who fall go back to the last platform they reached. Every level has its own blocks to land on and for obstacles.
   level-1:
     block: lime_concrete
     wall: green_concrete

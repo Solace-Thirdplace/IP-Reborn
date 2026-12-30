@@ -84,6 +84,9 @@ class CourseTest {
             while (course.length() < 300) {
                 int level = Course.level(course.length());
                 course.extend();
+                if (course.lastName().equals("checkpoint")) {
+                    continue;
+                }
                 used[level][levels.get(course.lastName())]++;
             }
         }
@@ -93,6 +96,30 @@ class CourseTest {
             }
             assertTrue(used[level][level] > used[level][1] || level == 1, "level " + level + " is mostly its own jumps");
         }
+    }
+
+    @Test
+    void hasACheckpointAtEveryDifficultyChange() throws Exception {
+        List<Technique> techniques = techniques();
+        IntStream.range(0, 300).parallel().forEach(seed -> {
+            Course course = new Course(seed, techniques, LIMITS, START, Heading.values()[seed % 4]);
+            List<Integer> starts = new ArrayList<>();
+            while (course.length() < 400) {
+                course.extend();
+                if (course.lastName().equals("checkpoint")) {
+                    starts.add(course.length());
+                    assertEquals(9, course.landing(course.length()).blocks().size());
+                    assertEquals(course.length(), course.checkpoint(course.length()));
+                }
+            }
+            assertEquals(3, starts.size(), "seed " + seed + " has " + starts);
+            for (int i = 0; i < 3; i++) {
+                int change = List.of(25, 75, 150).get(i);
+                assertTrue(starts.get(i) >= change && starts.get(i) <= change + 10, "seed " + seed + " has " + starts);
+                assertEquals(i == 0 ? 0 : starts.get(i - 1), course.checkpoint(starts.get(i) - 1));
+            }
+            assertEquals(starts.get(2), course.checkpoint(400));
+        });
     }
 
     @Test

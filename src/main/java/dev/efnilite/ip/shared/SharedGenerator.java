@@ -39,8 +39,8 @@ import java.util.concurrent.ThreadLocalRandom;
 
 /**
  * One course that everyone runs at the same time. Nothing is removed behind a player, so whoever
- * joins or falls starts at the beginning of the same course. It lasts until everyone has left or
- * the players vote for a new one.
+ * joins starts at the beginning of the same course, and whoever falls goes back to their last
+ * checkpoint. It lasts until everyone has left or the players vote for a new one.
  */
 public final class SharedGenerator extends ParkourGenerator {
 
@@ -62,8 +62,9 @@ public final class SharedGenerator extends ParkourGenerator {
         private Location last;
         private int movedAt;
         private int votedAt = -CLICK_TICKS;
-        /** When they were sent to the start, or -1 once they have arrived. */
+        /** When they were sent to the start or a checkpoint, or -1 once they have arrived. */
         private int returningSince = -1;
+        private Location returningTo;
     }
 
     // concurrent: placeholders can be asked for from other threads
@@ -174,6 +175,7 @@ public final class SharedGenerator extends ParkourGenerator {
             Run run = new Run();
             run.movedAt = now;
             run.returningSince = now; // they may have been watching from further along
+            run.returningTo = playerSpawn;
             return run;
         });
     }
@@ -189,7 +191,7 @@ public final class SharedGenerator extends ParkourGenerator {
             run.movedAt = now;
         }
         if (run.returningSince >= 0) {
-            if (at.distanceSquared(playerSpawn) > 9 && now - run.returningSince < RETURN_TICKS) {
+            if (at.distanceSquared(run.returningTo) > 9 && now - run.returningSince < RETURN_TICKS) {
                 return; // the teleport hasn't happened yet
             }
             run.returningSince = -1;
@@ -222,6 +224,9 @@ public final class SharedGenerator extends ParkourGenerator {
             player.player.playSound(at, Option.SOUND_TYPE, Option.SOUND_VOLUME, Option.SOUND_PITCH);
         }
         new ParkourScoreEvent(player).call();
+        if (course.checkpoint(run.course.score()) > course.checkpoint(before)) {
+            tell(player, "shared.checkpoint");
+        }
         if (run.course.score() > leader) {
             leader = run.course.score();
             extend();
@@ -231,14 +236,31 @@ public final class SharedGenerator extends ParkourGenerator {
     private void fall(ParkourPlayer player, Run run) {
         new ParkourFallEvent(player).call();
         int record = record(player);
-        if (Boolean.TRUE.equals(player.showFallMessage)) {
+        boolean scored = run.course.score() > course.checkpoint(run.course.score());
+        if (scored && Boolean.TRUE.equals(player.showFallMessage)) {
             sendFallMessage(player, run.course.score(), record, formatTime(run.start));
         }
         save(player, run);
-        run.course.restart();
-        run.start = null;
+        int checkpoint = run.course.fall(course);
+        if (checkpoint == 0) {
+            run.start = null;
+        }
         run.returningSince = now;
-        player.teleport(playerSpawn);
+        run.returningTo = checkpoint == 0 ? playerSpawn : on(checkpoint);
+        player.teleport(run.returningTo);
+    }
+
+    /** The middle of a landing, looking at the next jump. */
+    private Location on(int number) {
+        Location at = middle(number);
+        return at.setDirection(middle(number + 1).subtract(at).toVector().setY(0));
+    }
+
+    private Location middle(int number) {
+        Course.Landing landing = course.landing(number);
+        double x = landing.blocks().stream().mapToInt(Pos::x).average().orElseThrow();
+        double z = landing.blocks().stream().mapToInt(Pos::z).average().orElseThrow();
+        return new Location(playerSpawn.getWorld(), x + 0.5, landing.lowest() + 1, z + 0.5);
     }
 
     private int record(ParkourPlayer player) {

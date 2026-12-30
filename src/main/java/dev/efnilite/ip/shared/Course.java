@@ -65,6 +65,7 @@ public final class Course {
     private final Map<Pos, Integer> landingAt = new HashMap<>();
     private final Map<Pos, Kind> blocks = new HashMap<>();
     private final List<Box> rooms = new ArrayList<>();
+    private final List<Integer> checkpoints = new ArrayList<>();
 
     private Pos end;
     private Heading ahead;
@@ -119,6 +120,17 @@ public final class Course {
         return blocks.containsKey(pos);
     }
 
+    /** @return the number of the last checkpoint up to this jump, 0 for the start */
+    public int checkpoint(int number) {
+        int last = 0;
+        for (int checkpoint : checkpoints) {
+            if (checkpoint <= number) {
+                last = checkpoint;
+            }
+        }
+        return last;
+    }
+
     /** @return the technique that was added last, null at the start */
     @Nullable String lastName() {
         return lastName;
@@ -126,8 +138,17 @@ public final class Course {
 
     /** Adds the next technique or section, and returns its blocks. */
     public List<Placed> extend() {
-        int level = level(length());
         steer();
+        // the platform is the last jump before the harder ones, or a little later if it doesn't fit there
+        if (checkpoints.size() < level(length() + 1) - 1) {
+            for (Heading way : heading == ahead.turn(2) ? List.of(away) : List.of(heading, ahead)) {
+                if (fits(Techniques.CHECKPOINT, way)) {
+                    checkpoints.add(length() + 1);
+                    return add(Techniques.CHECKPOINT.name(), Techniques.CHECKPOINT, way, level(length() + 1));
+                }
+            }
+        }
+        int level = level(length());
         for (int i = 0; i < TRIES; i++) {
             Technique technique = pick(level);
             Piece piece = technique.variants().get(random.nextInt(technique.variants().size()));

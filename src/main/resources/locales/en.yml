@@ -258,6 +258,8 @@ shared:
     name: "<#6E92B1><bold>Parkour"
     lore: "<gray>Everyone runs the same course."
 
+  checkpoint: "<gold>Checkpoint! <gray>If you fall, you come back to this platform."
+
   vote:
     material: "paper"
     name: "<#6693E7><bold>Vote for a new course"

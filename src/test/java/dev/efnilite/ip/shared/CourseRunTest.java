@@ -57,11 +57,34 @@ class CourseRunTest {
             land(falls, number);
             land(stays, number);
         }
-        falls.restart();
-        assertEquals(0, falls.score());
+        int checkpoint = falls.fall(course);
+        assertEquals(checkpoint, falls.score());
         assertEquals(40, stays.score());
         assertEquals(1, land(stays, 41));
-        assertEquals(1, land(falls, 1), "starts at the first jump again");
+        assertEquals(1, land(falls, checkpoint + 1), "goes on from the checkpoint");
+    }
+
+    @Test
+    void aFallGoesBackToTheLastCheckpoint() {
+        CourseRun run = new CourseRun();
+        int first = course.checkpoint(40), second = course.checkpoint(100);
+        assertTrue(0 < first && first < second);
+        for (int number = 1; number < first; number++) {
+            land(run, number);
+        }
+        assertEquals(0, run.fall(course), "back to the start before the first one");
+        assertEquals(1, land(run, 1));
+        for (int number = 2; number <= first; number++) {
+            land(run, number);
+        }
+        assertEquals(first, run.fall(course), "on the platform itself");
+        for (int number = first + 1; number <= second + 5; number++) {
+            assertEquals(1, land(run, number));
+        }
+        land(run, first); // walking back doesn't lose a checkpoint
+        assertEquals(second, run.fall(course));
+        assertFalse(run.hasFallen(course, course.landing(second).lowest() + 1), "safe once they are back");
+        assertEquals(second, run.fall(course), "falling again straight away");
     }
 
     @Test

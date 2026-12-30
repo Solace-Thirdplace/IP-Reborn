@@ -42,8 +42,10 @@ public final class CourseRun {
         return y < lowest - FALL;
     }
 
-    public void restart() {
-        at = 0;
-        score = 0;
+    /** @return the checkpoint they go back to, 0 for the start. Their score is what it was there */
+    public int fall(Course course) {
+        score = course.checkpoint(score);
+        at = score;
+        return score;
     }
 }

@@ -22,6 +22,7 @@ final class CourseBlocks {
         return switch (cell.kind()) {
             case BLOCK -> settings.blocks().get(placed.level() - 1).createBlockData();
             case WALL -> settings.walls().get(placed.level() - 1).createBlockData();
+            case CHECKPOINT -> Material.GOLD_BLOCK.createBlockData();
             case ICE -> Material.PACKED_ICE.createBlockData();
             case SLIME -> Material.SLIME_BLOCK.createBlockData();
             case HONEY -> Material.HONEY_BLOCK.createBlockData();
